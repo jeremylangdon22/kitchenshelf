@@ -1,0 +1,5 @@
+ALTER TABLE food_item
+  ADD COLUMN is_seeded BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE chef_food_item_suppression
+  ADD COLUMN is_suppressed BOOLEAN NOT NULL DEFAULT TRUE;

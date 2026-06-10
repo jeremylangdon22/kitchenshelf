@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "db-query": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "tool/db-query/dist/index.js"
+      ],
+      "env": {}
+    }
+  }
+}

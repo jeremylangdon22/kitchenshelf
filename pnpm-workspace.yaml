@@ -1,0 +1,13 @@
+packages:
+  - 'app/*'
+  - 'job/*'
+  - 'lib/*'
+  - 'script'
+  - 'test/*'
+  - 'tool/*'
+
+onlyBuiltDependencies:
+  - '@clerk/shared'
+  - esbuild
+  - sharp
+  - unrs-resolver

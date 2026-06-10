@@ -1,0 +1,1 @@
+-- item_alias table was dropped in V63. This file is intentionally a no-op.

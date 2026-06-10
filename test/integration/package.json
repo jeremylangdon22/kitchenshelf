@@ -1,0 +1,17 @@
+{
+  "name": "@gourmise/integration",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@gourmise/api": "workspace:*",
+    "@gourmise/db": "workspace:*",
+    "@gourmise/ingest": "workspace:*",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}

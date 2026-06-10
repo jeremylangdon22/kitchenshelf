@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>go — gourmise</title>
+  <link rel="icon" href="app/app/app/icon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 2.5rem auto; padding: 0 1.5rem; color: #1a1a1a; }
+    h1 { font-size: 0.8rem; font-weight: 500; color: #999; margin-bottom: 2rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    section { margin-bottom: 2rem; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; padding-bottom: 0.4rem; border-bottom: 1px solid #e5e5e5; }
+    .section-title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #888; }
+    .row { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0; border-bottom: 1px solid #f5f5f5; }
+    .row-label { font-size: 0.9rem; color: #333; flex: 1; text-decoration: none; }
+    a.row-label { color: #2a5fa8; }
+    a.row-label:hover { text-decoration: underline; }
+    .btn.ok { background: #f0faf4; border-color: #a3d4b4; color: #2d6a3f; }
+    .copy-btn { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: #888; cursor: pointer; background: none; border: none; padding: 0.2rem 0.3rem; font-family: inherit; white-space: nowrap; border-radius: 3px; }
+    .copy-btn:hover { color: #333; background: #f5f5f5; }
+    .copy-btn.ok { color: #2d6a3f; }
+    .copy-btn svg { opacity: 0.5; flex-shrink: 0; }
+    .copy-btn:hover svg { opacity: 0.8; }
+    .link-btn { font-size: 0.75rem; color: #2a5fa8; cursor: pointer; background: none; border: none; padding: 0.2rem 0.3rem; font-family: inherit; text-decoration: none; border-radius: 3px; }
+    .link-btn:hover { text-decoration: underline; }
+    .note { font-size: 0.7rem; color: #bbb; margin-bottom: 2rem; }
+  </style>
+</head>
+<body>
+  <h1>Gourmise</h1>
+  <p class="note">AWS uses static IAM credentials in <code>~/.aws/credentials</code> — no login needed. Run <code>aws sts get-caller-identity</code> to verify.</p>
+
+  <!-- Local -->
+  <section>
+    <div class="section-header">
+      <span class="section-title">Local</span>
+      <div style="display:flex;gap:0.4rem">
+        <button class="copy-btn" onclick="copy(this, 'pnpm install')" title="pnpm install">install</button>
+        <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/db --filter @gourmise/config --filter @gourmise/ingest build')" title="pnpm --filter @gourmise/db --filter @gourmise/config --filter @gourmise/ingest build">build libs</button>
+        <button class="copy-btn" onclick="copy(this, 'pnpm dev')" title="pnpm dev">run all</button>
+      </div>
+    </div>
+    <div class="row">
+      <a class="row-label" href="http://localhost:3000" target="_blank" title="http://localhost:3000">www</a>
+      <button class="copy-btn" onclick="copy(this, 'http://localhost:3000')" title="http://localhost:3000">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/www dev')" title="pnpm --filter @gourmise/www dev">run</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="http://localhost:3001" target="_blank" title="http://localhost:3001">app</a>
+      <button class="copy-btn" onclick="copy(this, 'http://localhost:3001')" title="http://localhost:3001">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/app dev')" title="pnpm --filter @gourmise/app dev">run</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="http://localhost:4040" target="_blank" title="ngrok inspector — shows live tunnel URL">ngrok</a>
+      <a class="link-btn" href="http://localhost:4040" target="_blank" title="ngrok web inspector">inspector</a>
+    </div>
+    <div class="row">
+      <a class="row-label" href="http://localhost:3003" target="_blank" title="http://localhost:3003">admin</a>
+      <button class="copy-btn" onclick="copy(this, 'http://localhost:3003')" title="http://localhost:3003">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/admin dev')" title="pnpm --filter @gourmise/admin dev">run</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="http://localhost:3002/healthz" target="_blank" title="http://localhost:3002/healthz">api</a>
+      <a class="link-btn" href="http://localhost:3003/api-docs" target="_blank" title="api docs (via admin)">docs</a>
+      <button class="copy-btn" onclick="copy(this, 'http://localhost:3002')" title="http://localhost:3002">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/api dev')" title="pnpm --filter @gourmise/api dev">run</button>
+    </div>
+    <div class="row">
+      <span class="row-label">db</span>
+      <a class="link-btn" href="doc/schema/core/index.html" target="_blank" title="schema docs (SchemaSpy)">docs</a>
+      <button class="copy-btn" onclick="copy(this, './script/schema_docs.sh')" title="./script/schema_docs.sh">generate docs</button>
+      <button class="copy-btn" onclick="copy(this, 'docker start gourmise-local')" title="docker start gourmise-local">start</button>
+      <button class="copy-btn" onclick="copy(this, 'docker exec -it gourmise-local psql -U postgres -d gourmise_local')" title="docker exec -it gourmise-local psql -U postgres -d gourmise_local">psql</button>
+      <button class="copy-btn" onclick="copy(this, './script/migrate_local.sh')" title="./script/migrate_local.sh">migrate</button>
+    </div>
+    <div class="row">
+      <span class="row-label">tests</span>
+      <button class="copy-btn" onclick="copy(this, './script/test_local.sh')" title="./script/test_local.sh">run all</button>
+    </div>
+  </section>
+
+  <!-- CI -->
+  <section>
+    <div class="section-header">
+      <span class="section-title">CI/CD</span>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://vercel.com/rebecca-5024s-projects/~/deployments" target="_blank">Vercel Deployments</a>
+      <button class="copy-btn" onclick="copy(this, 'https://vercel.com/rebecca-5024s-projects/~/deployments')" title="https://vercel.com/rebecca-5024s-projects/~/deployments">url</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://github.com/rebeccajonessf/kitchenshelf/actions" target="_blank">GitHub Actions</a>
+      <a class="link-btn" href="https://github.com/rebeccajonessf/kitchenshelf/actions/workflows/ci.yml" target="_blank" title="CI workflow">ci</a>
+      <a class="link-btn" href="https://github.com/rebeccajonessf/kitchenshelf/actions/workflows/deploy.yml" target="_blank" title="Deploy workflow">deploy</a>
+    </div>
+  </section>
+
+  <!-- Staging -->
+  <section>
+    <div class="section-header">
+      <span class="section-title">Staging</span>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts sync-env-vercel --env staging')" title="pnpm --filter @gourmise/scripts sync-env-vercel --env staging">sync env</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://www-staging.gourmise.net" target="_blank">www-staging.gourmise.net</a>
+      <button class="copy-btn" onclick="copy(this, 'https://www-staging.gourmise.net')" title="https://www-staging.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts redeploy-vercel --env staging --project www')" title="pnpm --filter @gourmise/scripts redeploy-vercel --env staging --project www">redeploy</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://app-staging.gourmise.net" target="_blank">app-staging.gourmise.net</a>
+      <button class="copy-btn" onclick="copy(this, 'https://app-staging.gourmise.net')" title="https://app-staging.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts redeploy-vercel --env staging --project app')" title="pnpm --filter @gourmise/scripts redeploy-vercel --env staging --project app">redeploy</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://admin-staging.gourmise.net" target="_blank">admin-staging.gourmise.net</a>
+      <button class="copy-btn" onclick="copy(this, 'https://admin-staging.gourmise.net')" title="https://admin-staging.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts redeploy-vercel --env staging --project admin')" title="pnpm --filter @gourmise/scripts redeploy-vercel --env staging --project admin">redeploy</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://api-staging.gourmise.net/healthz" target="_blank">api-staging.gourmise.net</a>
+      <a class="link-btn" href="#" onclick="openCommit('https://api-staging.gourmise.net/healthz'); return false;" title="deployed commit (github)">sha</a>
+      <a class="link-btn" href="https://admin-staging.gourmise.net/api-docs" target="_blank" title="api docs (swagger)">docs</a>
+      <button class="copy-btn" onclick="copy(this, 'https://api-staging.gourmise.net')" title="https://api-staging.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'gh workflow run deploy-api.yml')" title="gh workflow run deploy-api.yml">redeploy</button>
+    </div>
+  </section>
+
+  <!-- Production -->
+  <section>
+    <div class="section-header">
+      <span class="section-title">Production</span>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts sync-env-vercel --env prod')" title="pnpm --filter @gourmise/scripts sync-env-vercel --env prod">sync env</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://www.gourmise.net" target="_blank">www.gourmise.net</a>
+      <button class="copy-btn" onclick="copy(this, 'https://www.gourmise.net')" title="https://www.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts redeploy-vercel --env prod --project www')" title="pnpm --filter @gourmise/scripts redeploy-vercel --env prod --project www">redeploy</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://app.gourmise.net" target="_blank">app.gourmise.net</a>
+      <button class="copy-btn" onclick="copy(this, 'https://app.gourmise.net')" title="https://app.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts redeploy-vercel --env prod --project app')" title="pnpm --filter @gourmise/scripts redeploy-vercel --env prod --project app">redeploy</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://admin.gourmise.net" target="_blank">admin.gourmise.net</a>
+      <button class="copy-btn" onclick="copy(this, 'https://admin.gourmise.net')" title="https://admin.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'pnpm --filter @gourmise/scripts redeploy-vercel --env prod --project admin')" title="pnpm --filter @gourmise/scripts redeploy-vercel --env prod --project admin">redeploy</button>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://api.gourmise.net/healthz" target="_blank">api.gourmise.net</a>
+      <a class="link-btn" href="#" onclick="openCommit('https://api.gourmise.net/healthz'); return false;" title="deployed commit (github)">sha</a>
+      <a class="link-btn" href="https://admin.gourmise.net/api-docs" target="_blank" title="api docs (swagger)">docs</a>
+      <button class="copy-btn" onclick="copy(this, 'https://api.gourmise.net')" title="https://api.gourmise.net">url</button>
+      <button class="copy-btn" onclick="copy(this, 'gh workflow run deploy-api.yml')" title="gh workflow run deploy-api.yml">redeploy</button>
+    </div>
+  </section>
+
+  <!-- Infrastructure -->
+  <section>
+    <div class="section-header">
+      <span class="section-title">Infrastructure (Tofu)</span>
+    </div>
+    <div class="row">
+      <span class="row-label">verify AWS session</span>
+      <button class="copy-btn" onclick="copy(this, 'aws sts get-caller-identity')" title="aws sts get-caller-identity">run</button>
+    </div>
+    <div class="row">
+      <span class="row-label">init prod</span>
+      <button class="copy-btn" onclick="copy(this, 'tofu -chdir=infra init -reconfigure -backend-config=&quot;bucket=gourmise-terraform-state&quot; -backend-config=&quot;key=kitchenshelf/prod/terraform.tfstate&quot; -backend-config=&quot;region=us-west-2&quot; -backend-config=&quot;dynamodb_table=gourmise-terraform-locks&quot;')" title="tofu init prod">copy</button>
+    </div>
+    <div class="row">
+      <span class="row-label">plan prod</span>
+      <button class="copy-btn" onclick="copy(this, 'tofu -chdir=infra plan -var-file=prod.tfvars')" title="tofu plan prod">copy</button>
+    </div>
+    <div class="row">
+      <span class="row-label">apply prod</span>
+      <button class="copy-btn" onclick="copy(this, 'tofu -chdir=infra apply -var-file=prod.tfvars')" title="tofu apply prod">copy</button>
+    </div>
+    <div class="row">
+      <span class="row-label">init staging</span>
+      <button class="copy-btn" onclick="copy(this, 'tofu -chdir=infra init -reconfigure -backend-config=&quot;bucket=gourmise-terraform-state&quot; -backend-config=&quot;key=kitchenshelf/staging/terraform.tfstate&quot; -backend-config=&quot;region=us-west-2&quot; -backend-config=&quot;dynamodb_table=gourmise-terraform-locks&quot;')" title="tofu init staging">copy</button>
+    </div>
+    <div class="row">
+      <span class="row-label">plan staging</span>
+      <button class="copy-btn" onclick="copy(this, 'tofu -chdir=infra plan -var-file=staging.tfvars')" title="tofu plan staging">copy</button>
+    </div>
+    <div class="row">
+      <span class="row-label">apply staging</span>
+      <button class="copy-btn" onclick="copy(this, 'tofu -chdir=infra apply -var-file=staging.tfvars')" title="tofu apply staging">copy</button>
+    </div>
+  </section>
+
+  <!-- GitHub -->
+  <section>
+    <div class="section-header">
+      <span class="section-title">GitHub</span>
+    </div>
+    <div class="row">
+      <a class="row-label" href="https://github.com/rebeccajonessf/kitchenshelf/commits/main" target="_blank">commits</a>
+    </div>
+    <div class="row">
+      <span class="row-label">staging vs prod</span>
+      <a class="link-btn" href="#" onclick="openCompare(); return false;" title="compare staging and prod API versions">compare</a>
+    </div>
+  </section>
+
+  <script>
+    const COPY_ICON = '<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" style="opacity:0.45;flex-shrink:0"><path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H6zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1H2z"/></svg>';
+    const LINK_ICON = '<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" style="opacity:0.5;vertical-align:middle"><path d="M10.604 1h4.146A1.25 1.25 0 0 1 16 2.25v4.146a.75.75 0 0 1-1.5 0V3.81l-6.22 6.22a.75.75 0 0 1-1.06-1.06L13.44 2.75H10.604a.75.75 0 0 1 0-1.5zM3.75 2A1.75 1.75 0 0 0 2 3.75v8.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0 0 14 12.25v-3.5a.75.75 0 0 1 1.5 0v3.5A3.25 3.25 0 0 1 12.25 15.5h-8.5A3.25 3.25 0 0 1 .5 12.25v-8.5A3.25 3.25 0 0 1 3.75.5h3.5a.75.75 0 0 1 0 1.5h-3.5z"/></svg>';
+
+    document.querySelectorAll('a.link-btn').forEach(a => a.innerHTML += ' ' + LINK_ICON);
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      const label = btn.textContent.trim();
+      btn.dataset.label = label;
+      btn.innerHTML = label + ' ' + COPY_ICON;
+    });
+
+    const REPO = 'https://github.com/rebeccajonessf/kitchenshelf'
+
+    async function fetchSha(healthzUrl) {
+      const res = await fetch(healthzUrl)
+      const { sha } = await res.json()
+      return sha
+    }
+
+    async function openCommit(healthzUrl) {
+      const sha = await fetchSha(healthzUrl)
+      window.open(`${REPO}/commit/${sha}`, '_blank')
+    }
+
+    async function openCompare() {
+      const [staging, prod] = await Promise.all([
+        fetchSha('https://api-staging.gourmise.net/healthz'),
+        fetchSha('https://api.gourmise.net/healthz'),
+      ])
+      window.open(`${REPO}/compare/${prod}...${staging}`, '_blank')
+    }
+
+    function copy(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.innerHTML = '✓';
+        btn.classList.add('ok');
+        setTimeout(() => {
+          btn.innerHTML = btn.dataset.label + ' ' + COPY_ICON;
+          btn.classList.remove('ok');
+        }, 1200);
+      });
+    }
+  </script>
+</body>
+</html>

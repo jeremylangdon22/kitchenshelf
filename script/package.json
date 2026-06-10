@@ -1,0 +1,20 @@
+{
+  "name": "@gourmise/scripts",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "sync-env-vercel": "ts-node sync-env-vercel.ts",
+    "redeploy-vercel": "ts-node redeploy-vercel.ts",
+    "create-readonly-user": "ts-node create_readonly_user.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ssm": "^3.0.0",
+    "postgres": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.4.0"
+  }
+}

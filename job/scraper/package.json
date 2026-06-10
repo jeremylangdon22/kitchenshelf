@@ -1,0 +1,8 @@
+{
+  "name": "@gourmise/scraper",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "_lint": "eslint ."
+  }
+}

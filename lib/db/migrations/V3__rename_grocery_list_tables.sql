@@ -1,0 +1,2 @@
+-- V3__rename_grocery_list_tables.sql
+-- No-op: grocery_list → grocery rename is already incorporated in V1.

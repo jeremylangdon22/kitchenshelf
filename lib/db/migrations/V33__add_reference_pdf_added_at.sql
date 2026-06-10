@@ -1,0 +1,1 @@
+ALTER TABLE reference ADD COLUMN pdf_added_at TIMESTAMPTZ;

@@ -1,0 +1,173 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gourmise_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm --filter @gourmise/db --filter @gourmise/config --filter @gourmise/ingest build
+
+      - name: Run Flyway migrations
+        run: |
+          curl -fsSL https://repo1.maven.org/maven2/org/flywaydb/flyway-commandline/10.22.0/flyway-commandline-10.22.0-linux-x64.tar.gz | tar xz
+          ./flyway-10.22.0/flyway \
+            -url="jdbc:postgresql://localhost:5432/gourmise_test" \
+            -user="postgres" \
+            -password="postgres" \
+            -locations=filesystem:lib/db/migrations \
+            -defaultSchema=core \
+            -baselineOnMigrate=true \
+            -baselineVersion="0" \
+            migrate
+
+      - name: Run integration tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gourmise_test
+        run: pnpm --filter @gourmise/integration test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging' }}
+
+    env:
+      AWS_REGION: us-west-2
+      ENV: ${{ startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm --filter @gourmise/db --filter @gourmise/config --filter @gourmise/ingest build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 1. Migrations
+      - name: Run Flyway migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+        run: |
+          curl -fsSL https://repo1.maven.org/maven2/org/flywaydb/flyway-commandline/10.22.0/flyway-commandline-10.22.0-linux-x64.tar.gz | tar xz
+          # Parse postgres[ql]://user:password@host[:port]/database into Flyway args
+          # (JDBC driver doesn't support user:password@ in the URL)
+          STRIPPED=$(echo "$DATABASE_URL" | sed 's|^postgresql://||' | sed 's|^postgres://||')
+          DB_USER=$(echo "$STRIPPED" | sed 's|:.*||')
+          DB_PASS=$(echo "$STRIPPED" | sed 's|[^:]*:||' | sed 's|@.*||')
+          DB_HOST=$(echo "$STRIPPED" | sed 's|.*@||' | sed 's|:.*||' | sed 's|/.*||')
+          DB_NAME=$(echo "$STRIPPED" | sed 's|.*/||' | sed 's|?.*||')
+          # Both envs start fresh — baseline at V0 so Flyway runs all migrations from V1
+          FLYWAY="./flyway-10.22.0/flyway \
+            -url=jdbc:postgresql://${DB_HOST}/${DB_NAME}?sslmode=require \
+            -user=$DB_USER \
+            -password=$DB_PASS \
+            -locations=filesystem:lib/db/migrations \
+            -defaultSchema=core \
+            -baselineOnMigrate=true \
+            -baselineVersion=0"
+          $FLYWAY migrate
+
+      # 2. Build Lambda packages before Terraform so zips exist on first apply
+      - name: Build & package inbound-email job
+        run: |
+          cd job/inbound-email
+          pnpm run package
+
+      - name: Build & package API Lambda
+        env:
+          GIT_SHA: ${{ github.sha }}
+        run: |
+          cd app/api
+          pnpm run package
+
+      # 4. Infrastructure
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Terraform init
+        run: |
+          cd infra
+          tofu init \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="key=kitchenshelf/${{ env.ENV }}/terraform.tfstate" \
+            -backend-config="region=${{ env.AWS_REGION }}" \
+            -backend-config="dynamodb_table=${{ secrets.TF_LOCK_TABLE }}"
+
+      - name: Terraform apply
+        env:
+          TF_VAR_env: ${{ env.ENV }}
+          TF_VAR_aws_region: ${{ env.AWS_REGION }}
+          TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TF_VAR_lambda_api_enabled: 'true'
+        run: |
+          cd infra
+          tofu apply -auto-approve -var-file="${{ env.ENV }}.tfvars"
+
+      # 5. Deploy Lambdas (after Terraform so functions exist)
+      - name: Deploy inbound-email Lambda
+        env:
+          FUNCTION_NAME: gourmise-inbound-email-${{ env.ENV }}
+        run: |
+          aws lambda update-function-code \
+            --function-name $FUNCTION_NAME \
+            --zip-file fileb://job/inbound-email/dist/package.zip
+
+      - name: Deploy API Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name gourmise-api-${{ env.ENV }} \
+            --zip-file fileb://app/api/dist/package.zip
+
+      # 6. Frontend — deployed automatically via Vercel GitHub integration
+      - name: Frontend
+        run: echo "Frontend deployed via Vercel GitHub integration"

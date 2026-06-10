@@ -1,0 +1,15 @@
+{
+  "name": "gourmise",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "devDependencies": {
+    "turbo": "^2.5.4"
+  },
+  "scripts": {
+    "dev": "./script/dev.sh",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test"
+  }
+}

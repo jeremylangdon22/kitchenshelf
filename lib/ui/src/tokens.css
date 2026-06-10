@@ -1,0 +1,57 @@
+/* Base design tokens — single source of truth.
+   Override per segment: .pantry { --pantry-color-accent: ...; --color-accent: var(--pantry-color-accent); } */
+
+:root {
+  /* Ink (text) */
+  --base-color-ink:           #18181b; /* zinc-900 */
+  --base-color-ink-secondary: #52525b; /* zinc-600 */
+  --base-color-ink-muted:     #71717a; /* zinc-500 */
+  --base-color-ink-subtle:    #a1a1aa; /* zinc-400 */
+  --base-color-ink-faint:     #d4d4d8; /* zinc-300 */
+
+  /* Surface (background) */
+  --base-color-surface:         #ffffff;
+  --base-color-surface-subtle:  #fafafa; /* zinc-50  */
+  --base-color-surface-raised:  #f4f4f5; /* zinc-100 */
+  --base-color-surface-inverse: #18181b; /* zinc-900 */
+
+  /* Line (border / divide) */
+  --base-color-line-subtle:   #f4f4f5; /* zinc-100 */
+  --base-color-line:          #e4e4e7; /* zinc-200 */
+  --base-color-line-strong:   #d4d4d8; /* zinc-300 */
+  --base-color-line-selected: #3f3f46; /* zinc-700 */
+  --base-color-line-inverse:  #18181b; /* zinc-900 */
+
+  /* Ring (focus) */
+  --base-color-ring:        #18181b; /* zinc-900 */
+  --base-color-ring-subtle: #a1a1aa; /* zinc-400 — pill active indicator */
+
+  /* Accent (amber / brand) */
+  --base-color-accent:            #f59e0b; /* amber-500 */
+  --base-color-accent-surface:    #fef3c7; /* amber-100 */
+  --base-color-accent-line:       #fde68a; /* amber-200 */
+  --base-color-accent-ink:        #d97706; /* amber-600 */
+  --base-color-accent-ink-strong: #b45309; /* amber-700 */
+  --base-color-accent-ink-heavy:  #92400e; /* amber-800 */
+
+  /* Danger (error / destructive) */
+  --base-color-danger-ink: #dc2626; /* red-600 */
+
+  /* Imported content */
+  --base-color-imported-ink:        #2563eb; /* blue-600 */
+  --base-color-imported-ink-subtle: #60a5fa; /* blue-400 */
+
+  /* Success */
+  --base-color-success: #16a34a; /* green-600 */
+}
+
+/* Mobile: shift muted/subtle/faint text and subtle borders two shades darker for readability */
+@media (max-width: 768px) {
+  :root {
+    --base-color-ink-muted:   #3f3f46; /* zinc-700, was zinc-500 */
+    --base-color-ink-subtle:  #52525b; /* zinc-600, was zinc-400 */
+    --base-color-ink-faint:   #71717a; /* zinc-500, was zinc-300 */
+    --base-color-line-subtle: #d4d4d8; /* zinc-300, was zinc-100 */
+    --base-color-line:        #a1a1aa; /* zinc-400, was zinc-200 */
+  }
+}

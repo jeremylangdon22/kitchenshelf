@@ -1,0 +1,2 @@
+ALTER TABLE ingredient ADD COLUMN is_divider    BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE ingredient ADD COLUMN divider_label TEXT    NULL;

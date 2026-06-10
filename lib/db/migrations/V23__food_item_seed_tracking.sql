@@ -1,0 +1,3 @@
+ALTER TABLE food_item
+  ADD COLUMN seeded_at TIMESTAMPTZ,
+  ADD COLUMN deleted_at TIMESTAMPTZ;

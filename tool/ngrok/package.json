@@ -1,0 +1,8 @@
+{
+  "name": "@gourmise/ngrok",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "command -v ngrok >/dev/null || { echo 'ngrok not installed — skipping tunnel'; exit 0; }; ngrok http ${LOCAL_APP_PORT:-3001} --log stdout"
+  }
+}

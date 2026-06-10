@@ -1,0 +1,4 @@
+.terraform/
+*.tfvars
+!staging.tfvars
+!prod.tfvars

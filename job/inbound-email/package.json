@@ -1,0 +1,31 @@
+{
+  "name": "@gourmise/inbound-email",
+  "version": "0.0.1",
+  "private": true,
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "package": "node esbuild.mjs && zip -j dist/package.zip dist/bundle.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "cli": "ts-node src/cli.ts"
+  },
+  "dependencies": {
+    "@gourmise/db":          "workspace:*",
+    "@gourmise/config":      "workspace:*",
+    "@aws-sdk/client-s3":    "^3.0.0",
+    "@aws-sdk/client-ses":   "^3.0.0",
+    "@aws-sdk/client-ssm":   "^3.0.0",
+    "mailparser":            "^3.7.0",
+    "dotenv":                "^16.0.0"
+  },
+  "devDependencies": {
+    "@types/node":       "^20.0.0",
+    "@types/mailparser": "^3.4.0",
+    "esbuild":           "^0.21.0",
+    "ts-node":           "^10.9.0",
+    "typescript":        "^5.4.0",
+    "vitest":            "^1.6.0"
+  }
+}

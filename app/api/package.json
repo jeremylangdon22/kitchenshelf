@@ -1,0 +1,45 @@
+{
+  "name": "@gourmise/api",
+  "version": "0.0.1",
+  "private": true,
+  "main": "src/router.ts",
+  "types": "src/router.ts",
+  "scripts": {
+    "dev": "ts-node-dev --respawn src/index.ts",
+    "build": "tsc",
+    "package": "node esbuild.mjs && zip -j dist/package.zip dist/bundle.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "inspect-pdf": "ts-node-dev --respawn=false src/inspect-pdf.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ses": "^3.0.0",
+    "@clerk/backend": "^2.0.0",
+    "@clerk/fastify": "^2.0.0",
+    "@fastify/aws-lambda": "^4.0.0",
+    "@fastify/cors": "^10.0.0",
+    "@fastify/swagger": "^9.7.0",
+    "@fastify/swagger-ui": "^5.2.6",
+    "@gourmise/config": "workspace:*",
+    "@gourmise/db": "workspace:*",
+    "@gourmise/ingest": "workspace:*",
+    "@trpc/server": "^11.17.0",
+    "cloudinary": "^2.10.0",
+    "dotenv": "^16.0.0",
+    "fastify": "^5.0.0",
+    "postgres": "^3.4.0",
+    "svix": "^1.0.0",
+    "trpc-to-openapi": "^3.3.0",
+    "unpdf": "^1.4.0",
+    "zod": "^4.0.0",
+    "zod-openapi": "^5.4.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "esbuild": "^0.21.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
